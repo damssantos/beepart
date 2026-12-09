@@ -52,15 +52,8 @@ Route::get('/cari-kegiatan/{slug}', function (string $slug) {
 })->name('kegiatan.detail');
 
 Route::get('/cari-pengalaman', function () {
-    $approvedExperiences = EventSubmission::query()
-        ->where('type', 'volunteer')
-        ->where('status', 'approved')
-        ->whereNotIn('slug', array_keys(ExperienceCatalog::all()))
-        ->latest()
-        ->get();
-
     return view('pengalaman', [
-        'approvedExperiences' => $approvedExperiences,
+        'experiences' => ExperienceCatalog::forListing(),
     ]);
 })->name('pengalaman');
 

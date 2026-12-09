@@ -741,7 +741,7 @@ class ExperienceCatalog
         return EventSubmission::query()
             ->where('type', 'volunteer')
             ->where('status', 'approved')
-            ->orderBy('id')
+            ->orderByDesc('id')
             ->get()
             ->map(function (EventSubmission $submission) use ($templates): array {
                 return self::findBySlug($submission->slug) ?? ($templates[$submission->slug] ?? [
@@ -751,9 +751,11 @@ class ExperienceCatalog
                     'date' => $submission->event_date,
                     'location' => $submission->location,
                     'banner_title' => $submission->title,
+                    'banner_subtitle' => $submission->organizer,
                     'banner_gradient' => 'from-[#5B0713] via-[#750E1B] to-[#3B040B]',
                     'compensation_type' => 'unpaid',
                     'compensation_badge' => $submission->price,
+                    'divisions' => [],
                     'thumbnail' => self::resolveThumbnail($submission->thumbnail),
                 ]);
             })
@@ -767,8 +769,9 @@ class ExperienceCatalog
      */
     public static function related(string $excludeSlug, int $limit = 4): array
     {
-        $items = self::all();
-        unset($items[$excludeSlug]);
+        $items = array_filter(self::forListing(), function (array $item) use ($excludeSlug): bool {
+            return $item['slug'] !== $excludeSlug;
+        });
 
         return array_slice(array_values($items), 0, $limit);
     }
